@@ -104,11 +104,12 @@ private theorem infinite_layer (n : ℕ) (h : Antitone E) (hc : ∀ i, REPred (�
         hinf.mono (Set.inter_subset_inter Set.Subset.rfl Set.subset_union_right),
         by rw [he]; exact hdiff⟩
 
-/-- Lemma 8.6. Enumerate the selected layer and pull back its c.e.
-exception set. The complement maps onto an infinite subset of X. -/
-theorem nce_bounds_ce (hx : IsNCE n X) (hi : X.Infinite) :
-    ∃ B D : Set ℕ, REPred (· ∈ B) ∧ B.oracle ≤ᵀ X.oracle ∧
-      D.oracle ≤ᵀ B.oracle ∧ D.Infinite ∧ D ⊆ X := by
+/-- Enumerate the selected layer and pull back its c.e. exception set.
+Keep the layer A as well as the witnesses from Lemma 8.6, for the
+observation following Theorem 8.4. -/
+theorem nce_bounds_ce_layer (hx : IsNCE n X) (hi : X.Infinite) :
+    ∃ A B D : Set ℕ, REPred (· ∈ A) ∧ REPred (· ∈ A \ X) ∧ REPred (· ∈ B) ∧
+      B.oracle ≤ᵀ X.oracle ∧ D.oracle ≤ᵀ B.oracle ∧ D.Infinite ∧ D ⊆ A ∩ X := by
   obtain ⟨E, h, hc, _, rfl⟩ := isNCE_iff_exists_antitone_rePred_ershovDiff.mp hx
   let X := ershovDiff E n
   obtain ⟨A, _, ha, hai, had⟩ := infinite_layer n h hc hi
@@ -137,8 +138,14 @@ theorem nce_bounds_ce (hx : IsNCE n X) (hi : X.Infinite) :
   have ht := hs.image hf.computableIn
   rw [he] at ht
   obtain ⟨D, hd, hdi, hdc⟩ := Set.exists_isDelta_one_subset_of_isSigma_one hai ht
-  exact ⟨B, D, hb, hbx, isDelta_one_mem_iff_turingReducible.mp hdc, hdi,
-    hd.trans Set.inter_subset_right⟩
+  exact ⟨A, B, D, ha, had, hb, hbx, isDelta_one_mem_iff_turingReducible.mp hdc, hdi, hd⟩
+
+/-- Lemma 8.6. -/
+theorem nce_bounds_ce (hx : IsNCE n X) (hi : X.Infinite) :
+    ∃ B D : Set ℕ, REPred (· ∈ B) ∧ B.oracle ≤ᵀ X.oracle ∧
+      D.oracle ≤ᵀ B.oracle ∧ D.Infinite ∧ D ⊆ X := by
+  obtain ⟨_, B, D, _, _, hb, hbx, hdb, hdi, hd⟩ := nce_bounds_ce_layer hx hi
+  exact ⟨B, D, hb, hbx, hdb, hdi, hd.trans Set.inter_subset_right⟩
 
 /-- Corollary 8.7. -/
 theorem introreducible_ce_degree (hx : IsNCE n X) (hr : Introreducible X) :

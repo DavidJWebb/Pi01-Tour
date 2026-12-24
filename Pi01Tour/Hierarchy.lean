@@ -1,4 +1,5 @@
 import Pi01Tour.Randomness
+import Pi01Tour.Domination
 import TauCeti.Computability.Jump.Iterate
 
 /-! # Transferring jumps to immune representatives (Tour §§6.1–6.4) -/
@@ -8,13 +9,6 @@ open Computability Papers.arxiv_2609_13297 TauCeti.ArithmeticalHierarchy
 open PaperLib.ArithmeticalHierarchy
 
 namespace Pi01Tour
-
-/-- Definitions 6.1 and 6.2 impose only the indicated jump inequalities. -/
-def LowAt (n : ℕ) (A : Set ℕ) : Prop :=
-  (Set.jump^[n] A).oracle ≤ᵀ (Set.jump^[n] (∅ : Set ℕ)).oracle
-
-def HighAt (n : ℕ) (A : Set ℕ) : Prop :=
-  (Set.jump^[n + 1] (∅ : Set ℕ)).oracle ≤ᵀ (Set.jump^[n] A).oracle
 
 /-- The random jump inversion input in Theorem 6.3. -/
 def RandomJumpInversion : Prop :=
