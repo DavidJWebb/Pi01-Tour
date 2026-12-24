@@ -13,5 +13,9 @@ git = "https://github.com/google-deepmind/formal-papers-2026.git"
 rev = "f9d1bd914e884d4f49573abc7aa3f2ba82fec413"
 subDir = "arxiv/2609.13297"
 
+[[require]]
+name = "ClassicalComputabilityTheory"
+path = "ClassicalComputabilityTheory"
+
 [[lean_lib]]
 name = "Pi01Tour"

@@ -61,10 +61,10 @@ theorem superlow_generic_proper :
   exact ⟨A, hl, hg, hi, hl.proper hi⟩
 
 /-- In Theorem 9.6 the prefix set itself is properly ω-c.e. -/
-theorem superlow_random_prefix (basis : SuperlowBasis) :
+theorem superlow_random_prefix :
     ∃ R : Set ℕ, Superlow R ∧ IsMartinLofRandom R.memBool ∧
       Superlow (prefixSet R) ∧ Pi01Immune (prefixSet R) ∧ ProperOmegaCE (prefixSet R) := by
-  obtain ⟨R, hl, hr, _⟩ := superlow_random_immune basis
+  obtain ⟨R, hl, hr, _⟩ := superlow_random_immune
   have hs := hl.downward (turingEquivalent_prefixSet R).1
   have hi := immune_prefixSet_of_schnorr hr.isSchnorrRandom
   exact ⟨R, hl, hr, hs, hi, hs.proper hi⟩

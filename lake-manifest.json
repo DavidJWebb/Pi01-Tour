@@ -3,6 +3,16 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
+   "type": "path",
+   "scope": "",
+   "name": "ClassicalComputabilityTheory",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "ClassicalComputabilityTheory",
+   "copy": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/google-deepmind/formal-papers-2026.git",
    "type": "git",
    "subDir": "arxiv/2609.13297",
@@ -22,7 +32,7 @@
    "rev": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
    "name": "PaperLib",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v4.36.0",
+   "inputRev": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
    "inherited": true,
    "configFile": "lakefile.toml"
   },

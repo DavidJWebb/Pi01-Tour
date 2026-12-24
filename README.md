@@ -1,6 +1,6 @@
 # A Tour of $\Pi^0_1$-Immunity
 
-An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. The project covers the numbered results in all eleven sections. Seven sections are complete. In Sections 3, 6, 9 and 11, some proofs take one or two of [five deferred literature results](#deferred-results) as explicit hypotheses.
+An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. The project covers the numbered results in all eleven sections. Eight sections are complete. In Sections 3, 6 and 11, some proofs take one or two of [four deferred literature results](#deferred-results) as explicit hypotheses.
 
 [Progress](#progress-by-section) · [Proof notes](#proof-notes) · [Deferred results](#deferred-results) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
 
@@ -49,7 +49,7 @@ $$
 
 ## Progress by section
 
-Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** means that a result still depends on a deferred hypothesis. Only the five inputs below remain **unwritten**. Open questions are outside the proof checklist.
+Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** means that a result still depends on a deferred hypothesis. Only the four inputs below remain **unwritten**. Open questions are outside the proof checklist.
 
 | Section | Status | What is in Lean | Remaining work |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **
 | 6. High/low hierarchy | In progress | The low $1$-generic construction (6.6–6.7) and both first proper levels of 6.4 are unconditional. Theorem 6.3 and the rest of 6.4 use jump transfer. | Downey–Miller for 6.3–6.4 and Jockusch–Shore for 6.4. |
 | 7. C.e. degrees | Complete | Theorem 7.1 and its relative form, Corollary 7.2, a counterexample to 1.7 with both oracles c.e., and the manuscript’s argument for any high₂ nonhigh c.e. set. | — |
 | 8. Finite Ershov levels | Complete | Major-subset criteria 8.2–8.3, highness 8.4 and the computable cut following it, the subset and introreducibility results 8.6–8.7, and all three implications of 8.8. | — |
-| 9. Superlowness | In progress | The ω-c.e. characterization 9.3, downward closure of superlowness, the superlow generic construction 9.5 and proper ω-c.e. witnesses. The proof of 9.6 supplies a nonempty effectively closed class of random reals. | Superlow Basis Theorem for 9.6. |
+| 9. Superlowness | Complete | The ω-c.e. characterization 9.3, downward closure of superlowness, the superlow generic construction 9.5, the Superlow Basis Theorem, the random degree in 9.6 and both properly ω-c.e. examples. | — |
 | 10. Lowness | Complete | Both parts of 10.3, the minimal pair in 10.4, and 10.5 using the note’s addendum. The imported note also proves the exercise on classical immunity in §10. | — |
 | 11. The end of the Tour | In progress | The five restrictions preceding Question 11.1, the converse to that question, the positive and negative forms of 11.2, and the branching and c.e. degree conclusions of 11.5. | The low conclusion of 11.5 uses the deferred Yates construction. |
 
@@ -79,6 +79,7 @@ Several proofs take different routes from the manuscript. The section numbers re
 - **Theorem 8.4.** The infinite subset from 8.6 inherits immunity. Its c.e. oracle must be high by 7.1. Keeping track of the original c.e. layer in 8.6 also gives the computable cut in the observation after 8.4.
 - **Theorem 9.3.** Start an approximation at zero and ask $\emptyset'$ whether the number of changes at $x$ ever exceeds each $k$ below the bound. The parity of the positive answers gives the final bit. Conversely, for a truth table over any c.e. oracle, each query answer changes at most once. PaperLib’s version of Nerode’s theorem gives the equivalent total-functional formulation of Definition 9.2.
 - **Theorem 9.5.** For a fixed starting string the proposed extension changes at most once. For a fixed pair of strings each co-c.e. requirement contributes at most two changes to the rejection test. If an input changes at most $n$ times and the output for a fixed input changes at most $m$ times, the composite changes at most $n(m+1)+m$ times. Iterating this bound through stage $j(e)$ gives a computable bound for changes of the $e$th jump bit. Theorem 9.3 now gives superlowness. The manuscript’s separate polynomial count of adaptive oracle queries is not used or formalized here.
+- **Theorem 9.6.** Apply the [Superlow Basis Theorem](ClassicalComputabilityTheory/README.md) to the complement of a universal Martin-Löf test component of measure at most $1/2$. This gives a superlow Martin-Löf random $R$. Its prefix set $S(R)$ is Turing equivalent to $R$, superlow, $\Pi^0_1$-immune and properly $\omega$-c.e. The random real and the immune set are two representatives of the same degree.
 
 ## Deferred results
 
@@ -89,10 +90,9 @@ There are no local `sorry` placeholders or new axioms. The following inputs are 
 | Lachlan’s major subset theorem | `MajorSubsetTheorem` | `exists_rCohesive` (3.5) |
 | Downey–Miller jump inversion with a Martin-Löf random witness | `RandomJumpInversion` | `immune_same_jump` (6.3), `populate_immune` and `populate_all_immune` (6.4) |
 | Jockusch–Shore population of the high/low hierarchy | `Populates (fun A ↦ REPred (· ∈ A))` | `populate_immune` and `populate_all_immune` (6.4) |
-| Superlow Basis Theorem | `SuperlowBasis` | `superlow_random_immune` and `superlow_random_prefix` (9.6) |
 | Yates’s relativized complete maximal set construction | `HasCompleteMaximal A` | `AllMaximalCE.low` and `low_branching_ce` (11.5) |
 
-Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
+Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The Superlow Basis Theorem is proved in the accompanying Lean package. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
 
 ## Build and import
 
@@ -109,6 +109,7 @@ lake build Pi01Tour.DNC Pi01Tour.Separation
 lake build Pi01Tour.LowGeneric Pi01Tour.FirstLevels
 lake build Pi01Tour.FiniteDegrees
 lake build Pi01Tour.OmegaCE Pi01Tour.SuperlowGeneric
+lake build SuperlowBasis
 ```
 
 Import [Pi01Tour.lean](Pi01Tour.lean) for the whole project, or import individual modules. For example,
@@ -130,6 +131,8 @@ open Pi01Tour
 #check omegaCE_iff_tt_jump
 #check omegaCE_iff_total_functional
 #check superlow_generic_proper
+#check superlow_basis
+#check superlow_random_immune
 #check superlow_random_prefix
 #check computesImmune_iff_degreeDominant
 #check lowForMixed_iff_fast_subsequences
@@ -175,7 +178,7 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 | [Changes.lean](Pi01Tour/Changes.lean) | Adding and composing bounds on mind changes, with conversions to PaperLib’s counter. |
 | [OmegaCE.lean](Pi01Tour/OmegaCE.lean) | Both directions of 9.3 and the total-functional version via Nerode’s theorem. |
 | [StageBounds.lean](Pi01Tour/StageBounds.lean) | A primitive recursive bound for changes of each stage and a computable bound for jump bits. |
-| [Superlow.lean](Pi01Tour/Superlow.lean) | The complement of a universal test component and the basis argument. |
+| [Superlow.lean](Pi01Tour/Superlow.lean) | The specialization of the basis theorem to open sequences and the random degree in 9.6. |
 | [SuperlowGeneric.lean](Pi01Tour/SuperlowGeneric.lean) | Downward closure, Theorem 9.5 for uniformly co-c.e. families and proper ω-c.e. examples. |
 | [Lowness.lean](Pi01Tour/Lowness.lean) | Ordinary relative immunity and the two lowness characterizations. |
 | [DegreeDominance.lean](Pi01Tour/DegreeDominance.lean) | A single increasing use bound for every approximation, and the converse via selected prefixes. |
@@ -184,6 +187,8 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 
 ## Dependencies and credits
 
+[Classical Computability Theory](ClassicalComputabilityTheory/README.md) is a separate Lake package in this repository. It supplies the class and tree forms of the Superlow Basis Theorem and the finite jump computations shared with Section 6. Its only direct dependency is PaperLib. Run `lake build` inside that package to build it independently of the Tour.
+
 | Repository | Use |
 | --- | --- |
 | [google-deepmind/formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026/tree/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2609.13297) | Direct Lake dependency, restricted to the package for Webb’s [*A Note on Lowness for Π⁰₁-Immunity*](https://arxiv.org/abs/2609.13297). Imports the note’s immunity predicates, dyadic prefix coding, maximal sets, and lowness proofs. |
@@ -191,4 +196,4 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 | [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti/tree/v4.36.0) | Oracle computability, finite simulations and their use bounds, the jump, totality, the low simple set, effective enumerations and convergence. |
 | [leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4/tree/v4.36.0) | Primitive recursion and partial computability including the fixed-point theorem, sets, order, filters, and the geometric series. |
 
-The latter three libraries come through the note’s dependency graph. The [manifest](lake-manifest.json) lists the full transitive closure, including CSLib, CSLib Frontier and the supporting Lean tools. The Minimal Indices project is independent of this build.
+The note and the basis package use the same pinned versions of PaperLib, TauCeti and Mathlib. The [manifest](lake-manifest.json) lists the full transitive closure, including CSLib, CSLib Frontier and the supporting Lean tools. The Minimal Indices project is independent of this build.

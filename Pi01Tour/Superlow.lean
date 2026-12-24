@@ -1,5 +1,5 @@
 import Pi01Tour.Randomness
-import PaperLib.Logic.ReverseMathematics.TuringIdeal
+import SuperlowBasis.Basis
 
 /-! # A superlow random immune degree (Tour §9) -/
 
@@ -16,6 +16,12 @@ def SuperlowBasis : Prop :=
   ∀ V : ℕ → Set (ℕ → Bool), IsUniformCEOpenSeq V → ∀ n, (V n)ᶜ.Nonempty →
     ∃ R : Set ℕ, R.memBool ∉ V n ∧ Superlow R
 
+/-- Specialize the class form of the basis theorem to the presentation
+by complements of components of a uniformly c.e. open sequence. -/
+theorem superlow_basis : SuperlowBasis := by
+  intro V hv n hn
+  exact (isEffectivePi01Class_compl_iff.mpr (hv.isREOpen n)).exists_superlow hn
+
 /-- The complement of the component of measure at most 1/2 is a nonempty
 effectively closed class of Martin-Löf random reals. -/
 theorem universal_component_nonempty : (universalMLTest 1)ᶜ.Nonempty := by
@@ -28,9 +34,9 @@ theorem universal_component_nonempty : (universalMLTest 1)ᶜ.Nonempty := by
 
 /-- Theorem 9.6. The random witness R and its immune representative
 S(R) belong to the same degree. -/
-theorem superlow_random_immune (basis : SuperlowBasis) :
+theorem superlow_random_immune :
     ∃ R : Set ℕ, Superlow R ∧ IsMartinLofRandom R.memBool ∧ ImmuneDegree R := by
-  obtain ⟨R, hr, hs⟩ := basis universalMLTest isMartinLofTest_universalMLTest.1
+  obtain ⟨R, hr, hs⟩ := superlow_basis universalMLTest isMartinLofTest_universalMLTest.1
     1 universal_component_nonempty
   have hm : IsMartinLofRandom R.memBool :=
     isMartinLofRandom_iff_not_mem_universalMLTest.mpr fun h ↦ hr (Set.mem_iInter.mp h 1)
