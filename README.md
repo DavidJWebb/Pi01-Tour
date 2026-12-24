@@ -1,12 +1,12 @@
 # A Tour of $\Pi^0_1$-Immunity
 
-An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. Seven of the eleven sections have proofs of all their numbered results. The remaining work is concentrated in the genericity constructions, the characterization of ω-c.e. sets, and five explicit literature inputs.
+An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. The project covers the numbered results in all eleven sections. Seven sections are complete. In Sections 3, 6, 9 and 11, some proofs take one or two of [five deferred literature results](#deferred-results) as explicit hypotheses.
 
 [Progress](#progress-by-section) · [Proof notes](#proof-notes) · [Deferred results](#deferred-results) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
 
 An infinite set is $\Pi^0_1$-immune if it has no infinite co-c.e. subset. Which Turing degrees contain such a set? When is the Dekker set $S(A)$ of finite prefixes of a real $A$ itself immune in this sense?
 
-## Main results so far
+## Main results
 
 **Computing and containing coincide (Theorem 4.1).** If $A$ computes a $\Pi^0_1$-immune set $B$, keep the prefixes of $A$ whose lengths belong to $B$. The resulting subset of $S(A)$ is immune and has degree exactly $\deg_T(A)$. The Lean theorem allows any oracle for the immunity condition.
 
@@ -22,6 +22,14 @@ Here the outer quantifier ranges over **all computable approximations**, and the
 
 **The degree version (Theorem 11.2).** A $\Delta^0_2$ real $A$ computes a $\Pi^0_1$-immune set exactly when there is a strictly increasing $h \leq_T A$ such that $m_a \circ h$ is dominant for **every** computable approximation $a$ to $A$. The same $h$ must work throughout. In [DegreeDominance.lean](Pi01Tour/DegreeDominance.lean) it bounds the use of a computation of the principal function of the immune set. The equivalence also holds outside $\Delta^0_2$, where Lemma 1.4 gives an immune prefix set and there are no computable approximations.
 
+The [negative form of 11.2](Pi01Tour/Restrictions.lean) retains a useful intermediate inequality. The real $A$ computes no $\Pi^0_1$-immune set if and only if for **each** strictly increasing $h\leq_T A$ there are a computable approximation $a$ to $A$ and a computable function $g$ such that
+
+$$
+m_a(h(n))\leq h(n)\leq g(n) \quad\text{for infinitely many } n.
+$$
+
+Both $a$ and $g$ may depend on $h$. The proof selects just the prefixes of lengths $h(n)$ for which $h(n)\leq g(n)$, then applies the fast approximation lemma to an infinite co-c.e. subset.
+
 **Highness and DNC (Sections 5 and 7).** Every high degree and every diagonally noncomputable degree contains a $\Pi^0_1$-immune set. Among c.e. degrees the high ones are exactly those that do. The relative theorem in [CEDegrees.lean](Pi01Tour/CEDegrees.lean) says that if $Z \leq_T C$ and $C$ is c.e. in $Z$, then
 
 $$
@@ -35,11 +43,13 @@ $$
 2. $A$ computes a $2$-c.e. $\Pi^0_1$-immune set.
 3. $A$ computes an $n$-c.e. $\Pi^0_1$-immune set for some finite $n$.
 
+**Genericity and superlowness (Sections 6 and 9).** Every uniformly $\Delta^0_2$ family $\mathcal D$ admits a low $1$-generic real $A$ with no infinite member of $\mathcal D$ as a subset. For a uniformly co-c.e. family the same construction produces a superlow real. Taking the family of all co-c.e. sets gives a [superlow $1$-generic $\Pi^0_1$-immune set](Pi01Tour/SuperlowGeneric.lean). It is properly $\omega$-c.e. since a single constant bound on mind changes at all inputs would imply highness by Theorem 8.4.
+
 **Lowness (Section 10).** The mixed lowness property says exactly that the oracle computes no $\Pi^0_1$-immune set. Ordinary lowness for $\Pi^0_1$-immunity says that it co-enumerates none, which is equivalent to computability. The latter equivalence uses the formalized September note.
 
 ## Progress by section
 
-Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** includes partially covered sections and results with deferred hypotheses. The proofs still **unwritten** outside the five deferred inputs are 6.6–6.7, 9.3 and 9.5. Open questions are outside the proof checklist.
+Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** means that a result still depends on a deferred hypothesis. Only the five inputs below remain **unwritten**. Open questions are outside the proof checklist.
 
 | Section | Status | What is in Lean | Remaining work |
 | --- | --- | --- | --- |
@@ -48,23 +58,27 @@ Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **
 | 3. Weak forms of cohesiveness | In progress | The degree implications for r- and q-cohesive sets, Theorem 3.5 conditional on 3.4, and unconditional Theorem 3.6. | Deferred 3.4. |
 | 4. Dekker sets and Robinson-dominance | Complete | Theorems 4.1, 4.4 and 4.5, both c.e. representatives in 4.6, weak truth-table preservation in 4.8–4.9, and the Schnorr randomness results 4.11–4.12. | — |
 | 5. Eventually different and DNC functions | Complete | High degrees (5.1), the bounded graph argument (5.3), both directions of the high-or-DNC equivalence (5.5) and the DNC corollary (5.6). | — |
-| 6. High/low hierarchy | In progress | Theorem 6.3 and the transfer in 6.4 conditional on the named inputs below. The transfer covers consecutive positive jump levels and intermediate degrees. | Deferred inputs for 6.3–6.4 and direct 1-generic construction 6.6–6.7. |
-| 7. C.e. degrees | Complete | Theorem 7.1 for c.e. degrees and its relative form, Corollary 7.2, and a counterexample to 1.7 with both oracles c.e. | — |
+| 6. High/low hierarchy | In progress | The low $1$-generic construction (6.6–6.7) and both first proper levels of 6.4 are unconditional. Theorem 6.3 and the rest of 6.4 use jump transfer. | Downey–Miller for 6.3–6.4 and Jockusch–Shore for 6.4. |
+| 7. C.e. degrees | Complete | Theorem 7.1 and its relative form, Corollary 7.2, a counterexample to 1.7 with both oracles c.e., and the manuscript’s argument for any high₂ nonhigh c.e. set. | — |
 | 8. Finite Ershov levels | Complete | Major-subset criteria 8.2–8.3, highness 8.4 and the computable cut following it, the subset and introreducibility results 8.6–8.7, and all three implications of 8.8. | — |
-| 9. Superlowness | In progress | Theorem 9.6 conditional on the Superlow Basis Theorem. The nonempty closed class of random reals is supplied explicitly. | The ω-c.e. characterization 9.3, superlow 1-generic construction 9.5 and deferred input for 9.6. |
-| 10. Lowness | Complete | Both parts of 10.3, the minimal pair in 10.4, and 10.5 using the note’s addendum. | — |
-| 11. The end of the Tour | In progress | The converse to Question 11.1, the degree characterization 11.2, and the branching and c.e. degree conclusions of 11.5. | The low conclusion of 11.5 uses the deferred Yates construction. |
+| 9. Superlowness | In progress | The ω-c.e. characterization 9.3, downward closure of superlowness, the superlow generic construction 9.5 and proper ω-c.e. witnesses. The proof of 9.6 supplies a nonempty effectively closed class of random reals. | Superlow Basis Theorem for 9.6. |
+| 10. Lowness | Complete | Both parts of 10.3, the minimal pair in 10.4, and 10.5 using the note’s addendum. The imported note also proves the exercise on classical immunity in §10. | — |
+| 11. The end of the Tour | In progress | The five restrictions preceding Question 11.1, the converse to that question, the positive and negative forms of 11.2, and the branching and c.e. degree conclusions of 11.5. | The low conclusion of 11.5 uses the deferred Yates construction. |
 
 ## Proof notes
 
-Several proofs take shorter routes than the manuscript. The section numbers refer to the statements.
+Several proofs take different routes from the manuscript. The section numbers refer to the statements.
 
 - **Section 3.** If both the even- and odd-indexed elements of an r-cohesive set contained infinite co-c.e. subsets, a computable separator would split the original set. Induction on the cover extends the degree conclusion to any infinite subset of a finite union of r-cohesive sets. This includes the q-cohesive case.
 - **Corollary 4.6.** Given a high c.e. set $C$, approximate a $C$-computable dominant function $d$ by $b_s$ with a $C$-computable modulus. Enumerate $\langle e,n\rangle$ if program $e$ on $n$ halts within some $b_s(n)$ steps. If the output is $y$, wait until a stage greater than $y$ to announce it. For each total program the true $d$ eventually exceeds its running time. Joining the new set with $C$ recovers the original degree, and 4.9 preserves immunity of the prefix set. For the other representative, use Dekker’s deficiency set. At each true stage $n$, its first $n$ bits have settled.
 - **Theorem 5.1.** A high oracle computes a table in which every computable function eventually agrees with a fixed column. In row $n$, choose a value at most $n$ missing from the first $n$ columns. The resulting function is computably bounded and eventually different. Its graph gives the required immune set. This works relative to an oracle as well.
+- **Corollary 6.4.** Equivalence of first jumps preserves the inequalities at positive levels. For $L_1\setminus L_0$, the low generic of 6.7 is noncomputable by immunity. For $H_1\setminus H_0$, choose a member of a minimal pair of maximal sets that fails to compute $\emptyset'$. Its degree has a $2$-c.e. immune representative by 4.6 and the prefix construction of Section 8.
+- **Theorem 6.6.** Stage $e$ makes exactly $e+2$ attempts. Each rejected extension adds zeros that permanently satisfy at least one of the $e+1$ possible immunity requirements. An accepted extension adds a one and decides the $e$th c.e. set of strings. Later attempts preserve that decision. A zero at a position in $D_i$ records that its immunity requirement has been met. Genericity follows directly, and a computable index $j(e)$ identifies the requirement that decides whether $e\in A'$.
 - **Theorems 7.1 and 11.2.** Both proofs approximate the principal function of the immune set. For a computable deadline $g$, the values that persist from stage $g(n)$ onward form a co-c.e. subset. The index of a value $x$ is at most $x$, so the existential search over indices is bounded. The reverse direction of 11.2 uses the fast approximation from 4.5.
 - **[Conjecture 1.7](Pi01Tour/Separation.lean).** Fix any noncomputable low $A$. At least one member $B$ of a minimal pair of maximal sets fails to compute $A$. Every maximal set is high, so Corollary 7.2 rules out a $\Pi^0_1(B)$-immune set in $\Pi^0_1(A)$. Taking $A$ low simple gives two c.e. witnesses. The manuscript chooses different witnesses via the high/low hierarchy.
 - **Theorem 8.4.** The infinite subset from 8.6 inherits immunity. Its c.e. oracle must be high by 7.1. Keeping track of the original c.e. layer in 8.6 also gives the computable cut in the observation after 8.4.
+- **Theorem 9.3.** Start an approximation at zero and ask $\emptyset'$ whether the number of changes at $x$ ever exceeds each $k$ below the bound. The parity of the positive answers gives the final bit. Conversely, for a truth table over any c.e. oracle, each query answer changes at most once. PaperLib’s version of Nerode’s theorem gives the equivalent total-functional formulation of Definition 9.2.
+- **Theorem 9.5.** For a fixed starting string the proposed extension changes at most once. For a fixed pair of strings each co-c.e. requirement contributes at most two changes to the rejection test. If an input changes at most $n$ times and the output for a fixed input changes at most $m$ times, the composite changes at most $n(m+1)+m$ times. Iterating this bound through stage $j(e)$ gives a computable bound for changes of the $e$th jump bit. Theorem 9.3 now gives superlowness. The manuscript’s separate polynomial count of adaptive oracle queries is not used or formalized here.
 
 ## Deferred results
 
@@ -73,12 +87,12 @@ There are no local `sorry` placeholders or new axioms. The following inputs are 
 | Literature result | Lean input | Used by |
 | --- | --- | --- |
 | Lachlan’s major subset theorem | `MajorSubsetTheorem` | `exists_rCohesive` (3.5) |
-| Downey–Miller jump inversion with a Martin-Löf random witness | `RandomJumpInversion` | `immune_same_jump` (6.3), `populate_immune` (6.4) |
-| Jockusch–Shore population of the high/low hierarchy | `Populates (fun A ↦ REPred (· ∈ A))` | `populate_immune` (6.4) |
-| Superlow Basis Theorem | `SuperlowBasis` | `superlow_random_immune` (9.6) |
+| Downey–Miller jump inversion with a Martin-Löf random witness | `RandomJumpInversion` | `immune_same_jump` (6.3), `populate_immune` and `populate_all_immune` (6.4) |
+| Jockusch–Shore population of the high/low hierarchy | `Populates (fun A ↦ REPred (· ∈ A))` | `populate_immune` and `populate_all_immune` (6.4) |
+| Superlow Basis Theorem | `SuperlowBasis` | `superlow_random_immune` and `superlow_random_prefix` (9.6) |
 | Yates’s relativized complete maximal set construction | `HasCompleteMaximal A` | `AllMaximalCE.low` and `low_branching_ce` (11.5) |
 
-Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
+Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
 
 ## Build and import
 
@@ -88,7 +102,14 @@ The project uses Lean **4.36.0**. From the repository root with Elan installed, 
 lake build
 ```
 
-The first build fetches large upstream repositories. The committed [Lake manifest](lake-manifest.json) pins their revisions. For smaller targets, use `lake build Pi01Tour.DNC Pi01Tour.Separation` for Sections 5 and 7 or `lake build Pi01Tour.FiniteDegrees` for Section 8.
+The first build fetches large upstream repositories. The committed [Lake manifest](lake-manifest.json) pins their revisions. For smaller targets, individual modules can be built separately.
+
+```sh
+lake build Pi01Tour.DNC Pi01Tour.Separation
+lake build Pi01Tour.LowGeneric Pi01Tour.FirstLevels
+lake build Pi01Tour.FiniteDegrees
+lake build Pi01Tour.OmegaCE Pi01Tour.SuperlowGeneric
+```
 
 Import [Pi01Tour.lean](Pi01Tour.lean) for the whole project, or import individual modules. For example,
 
@@ -98,12 +119,20 @@ import Pi01Tour
 open Pi01Tour
 
 #check computesED_iff
+#check uniformDeltaTwo_iff
+#check low_generic_family
+#check populate_all_immune
 #check ce_degree_iff_high
 #check relative_ce_iff
 #check separation_for_low
 #check robinson_representatives
 #check finite_ershov_equivalences
+#check omegaCE_iff_tt_jump
+#check omegaCE_iff_total_functional
+#check superlow_generic_proper
+#check superlow_random_prefix
 #check computesImmune_iff_degreeDominant
+#check lowForMixed_iff_fast_subsequences
 ```
 
 ## Source files
@@ -132,13 +161,25 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 | [EventuallyDifferent.lean](Pi01Tour/EventuallyDifferent.lean) | Bounded eventually different functions, graph predictors and the high case. |
 | [DNC.lean](Pi01Tour/DNC.lean) | Mathlib’s partial computable numbering, the fixed-point argument and the high-or-DNC equivalence. |
 | [Hierarchy.lean](Pi01Tour/Hierarchy.lean) | Transfer of the first jump and higher jump inequalities. |
+| [Generic.lean](Pi01Tour/Generic.lean) | Meeting or avoiding c.e. sets of strings, finite jump computations and their uniform indices. |
+| [Proposals.lean](Pi01Tour/Proposals.lean) | Search for a deciding extension and the one-change bound for each fixed input. |
+| [ExtensionSteps.lean](Pi01Tour/ExtensionSteps.lean) | Active requirements, rejection by padding with zeros and the finite bound on attempts. |
+| [GenericLimit.lean](Pi01Tour/GenericLimit.lean) | The limit real, infinitude, genericity, family immunity and reading its jump. |
+| [EffectiveStages.lean](Pi01Tour/EffectiveStages.lean) | Computability of the approximations to the stages and jump bits. |
+| [LowGeneric.lean](Pi01Tour/LowGeneric.lean) | Definition 6.5 with paired inputs, convergence, Theorem 6.6 and Corollary 6.7. |
+| [FirstLevels.lean](Pi01Tour/FirstLevels.lean) | First proper levels, full statement of 6.4 and the high₂ argument after 7.2. |
 | [CEDegrees.lean](Pi01Tour/CEDegrees.lean) | Persistent values, the relative c.e. characterization, Turetsky’s theorem and 7.2. |
 | [Separation.lean](Pi01Tour/Separation.lean) | Mixed lowness for c.e. degrees and the maximal-set counterexample to 1.7. |
 | [Ershov.lean](Pi01Tour/Ershov.lean) | Nested c.e. differences, infinite subsets and introreducibility. |
 | [FiniteDegrees.lean](Pi01Tour/FiniteDegrees.lean) | Highness at finite levels, computable cuts, two-change prefix sets and 8.8. |
+| [Changes.lean](Pi01Tour/Changes.lean) | Adding and composing bounds on mind changes, with conversions to PaperLib’s counter. |
+| [OmegaCE.lean](Pi01Tour/OmegaCE.lean) | Both directions of 9.3 and the total-functional version via Nerode’s theorem. |
+| [StageBounds.lean](Pi01Tour/StageBounds.lean) | A primitive recursive bound for changes of each stage and a computable bound for jump bits. |
 | [Superlow.lean](Pi01Tour/Superlow.lean) | The complement of a universal test component and the basis argument. |
+| [SuperlowGeneric.lean](Pi01Tour/SuperlowGeneric.lean) | Downward closure, Theorem 9.5 for uniformly co-c.e. families and proper ω-c.e. examples. |
 | [Lowness.lean](Pi01Tour/Lowness.lean) | Ordinary relative immunity and the two lowness characterizations. |
 | [DegreeDominance.lean](Pi01Tour/DegreeDominance.lean) | A single increasing use bound for every approximation, and the converse via selected prefixes. |
+| [Restrictions.lean](Pi01Tour/Restrictions.lean) | Downward closure of mixed lowness, the five restrictions before 11.1 and the negative version of 11.2. |
 | [Maximal.lean](Pi01Tour/Maximal.lean) | The separate branching and low conclusions of 11.5. |
 
 ## Dependencies and credits
@@ -146,8 +187,8 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 | Repository | Use |
 | --- | --- |
 | [google-deepmind/formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026/tree/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2609.13297) | Direct Lake dependency, restricted to the package for Webb’s [*A Note on Lowness for Π⁰₁-Immunity*](https://arxiv.org/abs/2609.13297). Imports the note’s immunity predicates, dyadic prefix coding, maximal sets, and lowness proofs. |
-| [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86) | PaperLib v4.36.0. Arithmetical hierarchy, cohesive sets, Turing degrees, nested differences, Dekker deficiency sets, weak truth-table and truth-table reductions, and algorithmic randomness. |
-| [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti/tree/v4.36.0) | Oracle computability, the jump, totality, the low simple set, effective enumerations and convergence. |
+| [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86) | PaperLib v4.36.0. Arithmetical hierarchy, cohesive sets, Turing degrees, nested differences, mind-change counts, Dekker deficiency sets, weak truth-table and truth-table reductions, Nerode’s theorem, and algorithmic randomness. |
+| [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti/tree/v4.36.0) | Oracle computability, finite simulations and their use bounds, the jump, totality, the low simple set, effective enumerations and convergence. |
 | [leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4/tree/v4.36.0) | Primitive recursion and partial computability including the fixed-point theorem, sets, order, filters, and the geometric series. |
 
 The latter three libraries come through the note’s dependency graph. The [manifest](lake-manifest.json) lists the full transitive closure, including CSLib, CSLib Frontier and the supporting Lean tools. The Minimal Indices project is independent of this build.

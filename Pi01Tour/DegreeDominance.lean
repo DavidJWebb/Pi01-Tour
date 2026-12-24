@@ -1,4 +1,5 @@
 import Pi01Tour.CEDegrees
+import Pi01Tour.ComputableSeparation
 import Pi01Tour.Robinson
 
 /-!
@@ -49,24 +50,49 @@ private theorem lengths_le (hc : ComputableIn {A.oracle} h) (hs : StrictMono h)
   · rintro ⟨n, hn, rfl⟩
     exact ⟨n, Nat.lt_succ_of_le (hs.id_le n), hn, rfl⟩
 
-theorem DegreeDominant.computesImmune (ha : DegreeDominant A) : ComputesImmune A := by
-  by_cases hh : HighAt 1 A
-  · exact (immuneDegree_of_high hh).computes
-  obtain ⟨h, hc, hs, hdom⟩ := ha
-  have hnd : ¬ Dominant h := fun hd ↦ hh (high_iff_dominant.mpr ⟨h, hc, hd⟩)
-  obtain ⟨g, hg', hi⟩ := escapes_of_not_dominantIn (dominantIn_empty_iff.mp.mt hnd)
-  have hg := computable_of_empty hg'
-  let B := h '' {n | h n ≤ g n}
-  have hbi : B.Infinite := hi.image hs.injective.injOn
-  refine ⟨selectedPrefixes A B, (selectedPrefixes_equiv (lengths_le hc hs hg) hbi).1,
-    infinite_selectedPrefixes A hbi, fun P hp hpi hsub ↦ ?_⟩
+/-- With no immune set below A, an arbitrary infinite A-computable set
+of lengths admits one approximation fast on infinitely many of those lengths. -/
+theorem exists_fast_approx_on (hn : ¬ ComputesImmune A) {B : Set ℕ}
+    (hb : B.oracle ≤ᵀ A.oracle) (hi : B.Infinite) :
+    ∃ a : Approx A, {m ∈ B | a.modulus m ≤ m}.Infinite := by
+  have hni : ¬ Pi01Immune (selectedPrefixes A B) :=
+    fun h ↦ hn ⟨_, (selectedPrefixes_equiv hb hi).1, h⟩
+  obtain ⟨P, hp, hpi, hsub⟩ :=
+    exists_coce_subset_of_not_immune (infinite_selectedPrefixes A hi) hni
   have hsp := hsub.trans (selectedPrefixes_subset A B)
   obtain ⟨a, ha⟩ := exists_fast_approx hp hsp hpi
+  refine ⟨a, (infinite_lengths hsp hpi).mono fun m hm ↦ ⟨?_, ha m hm⟩⟩
+  exact lengths_selectedPrefixes A B ▸ Set.image_mono hsub hm
+
+/-- Preserve the intermediate bound h(n) in the reverse proof of 11.2.
+Both the approximation and the computable deadline may depend on h. -/
+theorem fast_subsequence_of_not_computesImmune (hn : ¬ ComputesImmune A)
+    (hc : ComputableIn {A.oracle} h) (hs : StrictMono h) :
+    ∃ (a : Approx A) (g : ℕ → ℕ), Computable g ∧
+      {n | a.modulus (h n) ≤ h n ∧ h n ≤ g n}.Infinite := by
+  have hnd : ¬ Dominant h := fun hd ↦ hn
+    (immuneDegree_of_high (high_iff_dominant.mpr ⟨h, hc, hd⟩)).computes
+  obtain ⟨g, hg', hi⟩ := escapes_of_not_dominantIn (dominantIn_empty_iff.mp.mt hnd)
+  have hg := computable_of_empty hg'
+  obtain ⟨a, ha⟩ := exists_fast_approx_on hn (lengths_le hc hs hg) (hi.image hs.injective.injOn)
+  refine ⟨a, g, hg, Set.infinite_of_forall_exists_gt fun N ↦ ?_⟩
+  obtain ⟨m, ⟨⟨n, hn', rfl⟩, hm⟩, hlt⟩ := ha.exists_gt (h N)
+  exact ⟨n, ⟨hm, hn'⟩, hs.lt_iff_lt.mp hlt⟩
+
+theorem DegreeDominant.not_fast_subsequences (ha : DegreeDominant A) :
+    ¬ ∀ h : ℕ → ℕ, ComputableIn {A.oracle} h → StrictMono h →
+      ∃ (a : Approx A) (g : ℕ → ℕ), Computable g ∧
+        {n | a.modulus (h n) ≤ h n ∧ h n ≤ g n}.Infinite := by
+  intro hf
+  obtain ⟨h, hc, hs, hdom⟩ := ha
+  obtain ⟨a, g, hg, hi⟩ := hf h hc hs
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hdom a g hg)
-  obtain ⟨m, hm, hlt⟩ := (infinite_lengths hsp hpi).exists_gt (h N)
-  have hmb : m ∈ B := lengths_selectedPrefixes A B ▸ Set.image_mono hsub hm
-  obtain ⟨n, hn, rfl⟩ := hmb
-  exact (hN n (hs.lt_iff_lt.mp hlt).le).not_ge ((ha _ hm).trans hn)
+  obtain ⟨n, ⟨hm, hn'⟩, hlt⟩ := hi.exists_gt N
+  exact (hN n hlt.le).not_ge (hm.trans hn')
+
+theorem DegreeDominant.computesImmune (ha : DegreeDominant A) : ComputesImmune A := by
+  by_contra hn
+  exact ha.not_fast_subsequences fun _ ↦ fast_subsequence_of_not_computesImmune hn
 
 /-- Theorem 11.2. This also holds for arbitrary reals by Lemma 1.4. -/
 theorem computesImmune_iff_degreeDominant : ComputesImmune A ↔ DegreeDominant A :=
