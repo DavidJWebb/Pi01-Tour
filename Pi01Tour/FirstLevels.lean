@@ -47,10 +47,10 @@ def PopulatesAll (P : Set ℕ → Prop) : Prop :=
   ∃ A, P A ∧ ∀ n : ℕ, ¬ HighAt (n + 1) A ∧ ¬ LowAt (n + 1) A
 
 /-- Corollary 6.4, including the differences with H₀ and L₀. -/
-theorem populate_all_immune (dm : RandomJumpInversion)
+theorem populate_all_immune
     (js : Populates (fun A ↦ REPred (· ∈ A))) :
     PopulatesAll (fun A ↦ Pi01Immune A ∧ IsDelta ∅ 2 (· ∈ A)) := by
-  obtain ⟨hh, hl, hm⟩ := populate_immune dm js
+  obtain ⟨hh, hl, hm⟩ := populate_immune js
   refine ⟨fun n ↦ ?_, fun n ↦ ?_, hm⟩
   · cases n with
     | zero =>

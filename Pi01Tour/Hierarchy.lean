@@ -1,5 +1,6 @@
 import Pi01Tour.Randomness
 import Pi01Tour.Domination
+import ClassicalComputabilityTheory.Theorems.DowneyMillerJumpInversion
 import TauCeti.Computability.Jump.Iterate
 
 /-! # Transferring jumps to immune representatives (Tour §§6.1–6.4) -/
@@ -16,17 +17,32 @@ def RandomJumpInversion : Prop :=
     ∃ R : Set ℕ, IsMartinLofRandom R.memBool ∧ IsDelta ∅ 2 (· ∈ R) ∧
       R.jump.oracle ≡ᵀ A.jump.oracle
 
-/-- Theorem 6.3, conditional on Downey–Miller. The immune set is S(R). -/
-theorem immune_same_jump (dm : RandomJumpInversion) {A : Set ℕ}
-    (ha : IsDelta ∅ 2 (· ∈ A)) :
-    ∃ B : Set ℕ, Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B) ∧ B.jump.oracle ≡ᵀ A.jump.oracle := by
-  obtain ⟨R, hr, hd, hj⟩ := dm A ha
+/-- Downey–Miller in the form used by the Tour. -/
+theorem random_jump_inversion : RandomJumpInversion :=
+  fun _ ha ↦ exists_random_same_jump ha
+
+private theorem transfer_random_jump {S : Set ℕ}
+    (h : ∃ R : Set ℕ, IsMartinLofRandom R.memBool ∧ IsDelta ∅ 2 (· ∈ R) ∧
+      R.jump.oracle ≡ᵀ S.oracle) :
+    ∃ B : Set ℕ, Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B) ∧ B.jump.oracle ≡ᵀ S.oracle := by
+  obtain ⟨R, hr, hd, hj⟩ := h
   have he := turingEquivalent_prefixSet R
   have hd' := he.1.trans (isDelta_two_mem_iff_turingReducible_jump.mp hd)
   have hj' := Set.turingEquivalent_jump_jump he
   exact ⟨prefixSet R, immune_prefixSet_of_schnorr hr.isSchnorrRandom,
     isDelta_two_mem_iff_turingReducible_jump.mpr hd',
     ⟨hj'.1.trans hj.1, hj.2.trans hj'.2⟩⟩
+
+/-- The full jump-inversion statement also holds for Π⁰₁-immune sets. -/
+theorem immune_jump_inversion {S : Set ℕ} (hs : IsSigma ∅ 2 (· ∈ S))
+    (hle : (∅ : Set ℕ).jump.oracle ≤ᵀ S.oracle) :
+    ∃ B : Set ℕ, Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B) ∧ B.jump.oracle ≡ᵀ S.oracle :=
+  transfer_random_jump (exists_random_jump_inversion hs hle)
+
+/-- Theorem 6.3. The immune set is the prefix set of a random real. -/
+theorem immune_same_jump {A : Set ℕ} (ha : IsDelta ∅ 2 (· ∈ A)) :
+    ∃ B : Set ℕ, Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B) ∧ B.jump.oracle ≡ᵀ A.jump.oracle :=
+  transfer_random_jump (random_jump_inversion A ha)
 
 /-- Proper levels above each positive index, and the intermediate case. -/
 def Populates (P : Set ℕ → Prop) : Prop :=
@@ -47,20 +63,20 @@ theorem delta_two_of_ce {A : Set ℕ} (ha : REPred (· ∈ A)) : IsDelta ∅ 2 (
   exact (isSigma_one_iff_manyOneReducible_jump.mp
     (isSigma_one_empty_iff_rePred.mpr ha)).turingReducible_oracle
 
-/-- Corollary 6.4. The second argument is the Jockusch–Shore population
-theorem in the c.e. degrees, expressed using c.e. representatives. -/
-theorem populate_immune (dm : RandomJumpInversion)
+/-- Corollary 6.4. The only remaining input is the Jockusch–Shore
+population theorem in the c.e. degrees. -/
+theorem populate_immune
     (js : Populates (fun A ↦ REPred (· ∈ A))) :
     Populates (fun B ↦ Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B)) := by
   obtain ⟨hhigh, hlow, A, ha, hmid⟩ := js
   refine ⟨fun n ↦ ?_, fun n ↦ ?_, ?_⟩
   · obtain ⟨X, hx, h, hn⟩ := hhigh n
-    obtain ⟨Y, hy, hd, he⟩ := immune_same_jump dm (delta_two_of_ce hx)
+    obtain ⟨Y, hy, hd, he⟩ := immune_same_jump (delta_two_of_ce hx)
     exact ⟨Y, ⟨hy, hd⟩, (same_levels he (n + 1)).1.mpr h, (same_levels he n).1.mp.mt hn⟩
   · obtain ⟨X, hx, h, hn⟩ := hlow n
-    obtain ⟨Y, hy, hd, he⟩ := immune_same_jump dm (delta_two_of_ce hx)
+    obtain ⟨Y, hy, hd, he⟩ := immune_same_jump (delta_two_of_ce hx)
     exact ⟨Y, ⟨hy, hd⟩, (same_levels he (n + 1)).2.mpr h, (same_levels he n).2.mp.mt hn⟩
-  · obtain ⟨B, hb, hd, he⟩ := immune_same_jump dm (delta_two_of_ce ha)
+  · obtain ⟨B, hb, hd, he⟩ := immune_same_jump (delta_two_of_ce ha)
     exact ⟨B, ⟨hb, hd⟩, fun n ↦ ⟨(same_levels he n).1.mp.mt (hmid n).1,
       (same_levels he n).2.mp.mt (hmid n).2⟩⟩
 
