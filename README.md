@@ -79,7 +79,7 @@ Several proofs take different routes from the manuscript. The section numbers re
 - **Theorem 8.4.** The infinite subset from 8.6 inherits immunity. Its c.e. oracle must be high by 7.1. Keeping track of the original c.e. layer in 8.6 also gives the computable cut in the observation after 8.4.
 - **Theorem 9.3.** Start an approximation at zero and ask $\emptyset'$ whether the number of changes at $x$ ever exceeds each $k$ below the bound. The parity of the positive answers gives the final bit. Conversely, for a truth table over any c.e. oracle, each query answer changes at most once. PaperLib’s version of Nerode’s theorem gives the equivalent total-functional formulation of Definition 9.2.
 - **Theorem 9.5.** For a fixed starting string the proposed extension changes at most once. For a fixed pair of strings each co-c.e. requirement contributes at most two changes to the rejection test. If an input changes at most $n$ times and the output for a fixed input changes at most $m$ times, the composite changes at most $n(m+1)+m$ times. Iterating this bound through stage $j(e)$ gives a computable bound for changes of the $e$th jump bit. Theorem 9.3 now gives superlowness. The manuscript’s separate polynomial count of adaptive oracle queries is not used or formalized here.
-- **Theorem 9.6.** Apply the [Superlow Basis Theorem](ClassicalComputabilityTheory/README.md) to the complement of a universal Martin-Löf test component of measure at most $1/2$. This gives a superlow Martin-Löf random $R$. Its prefix set $S(R)$ is Turing equivalent to $R$, superlow, $\Pi^0_1$-immune and properly $\omega$-c.e. The random real and the immune set are two representatives of the same degree.
+- **Theorem 9.6.** Apply the [Superlow Basis Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/fae0d6de5139eb452997d118083cc833d1f47248/ClassicalComputabilityTheory/Theorems/SuperlowBasis.lean) to the complement of a universal Martin-Löf test component of measure at most $1/2$. This gives a superlow Martin-Löf random $R$. Its prefix set $S(R)$ is Turing equivalent to $R$, superlow, $\Pi^0_1$-immune and properly $\omega$-c.e. The random real and the immune set are two representatives of the same degree.
 
 ## Deferred results
 
@@ -92,7 +92,7 @@ There are no local `sorry` placeholders or new axioms. The following inputs are 
 | Jockusch–Shore population of the high/low hierarchy | `Populates (fun A ↦ REPred (· ∈ A))` | `populate_immune` and `populate_all_immune` (6.4) |
 | Yates’s relativized complete maximal set construction | `HasCompleteMaximal A` | `AllMaximalCE.low` and `low_branching_ce` (11.5) |
 
-Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The Superlow Basis Theorem is proved in the accompanying Lean package. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
+Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The public Classical Computability Theory library supplies the proof of the Superlow Basis Theorem. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
 
 ## Build and import
 
@@ -109,7 +109,7 @@ lake build Pi01Tour.DNC Pi01Tour.Separation
 lake build Pi01Tour.LowGeneric Pi01Tour.FirstLevels
 lake build Pi01Tour.FiniteDegrees
 lake build Pi01Tour.OmegaCE Pi01Tour.SuperlowGeneric
-lake build SuperlowBasis
+lake build ClassicalComputabilityTheory.Theorems.SuperlowBasis
 ```
 
 Import [Pi01Tour.lean](Pi01Tour.lean) for the whole project, or import individual modules. For example,
@@ -187,13 +187,14 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 
 ## Dependencies and credits
 
-[Classical Computability Theory](ClassicalComputabilityTheory/README.md) is a separate Lake package in this repository. It supplies the class and tree forms of the Superlow Basis Theorem and the finite jump computations shared with Section 6. Its only direct dependency is PaperLib. Run `lake build` inside that package to build it independently of the Tour.
+The Tour imports `ClassicalComputabilityTheory.Prerequisites.Jump` in [Generic.lean](Pi01Tour/Generic.lean) and `ClassicalComputabilityTheory.Theorems.SuperlowBasis` in [Superlow.lean](Pi01Tour/Superlow.lean). Lake fetches both from the same pinned public revision.
 
 | Repository | Use |
 | --- | --- |
+| [DavidJWebb/Classical-Computability-Theory](https://github.com/DavidJWebb/Classical-Computability-Theory/tree/fae0d6de5139eb452997d118083cc833d1f47248) | Direct Lake dependency. Finite jump computations for Section 6 and the Superlow Basis Theorem for Theorem 9.6. |
 | [google-deepmind/formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026/tree/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2609.13297) | Direct Lake dependency, restricted to the package for Webb’s [*A Note on Lowness for Π⁰₁-Immunity*](https://arxiv.org/abs/2609.13297). Imports the note’s immunity predicates, dyadic prefix coding, maximal sets, and lowness proofs. |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86) | PaperLib v4.36.0. Arithmetical hierarchy, cohesive sets, Turing degrees, nested differences, mind-change counts, Dekker deficiency sets, weak truth-table and truth-table reductions, Nerode’s theorem, and algorithmic randomness. |
 | [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti/tree/v4.36.0) | Oracle computability, finite simulations and their use bounds, the jump, totality, the low simple set, effective enumerations and convergence. |
 | [leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4/tree/v4.36.0) | Primitive recursion and partial computability including the fixed-point theorem, sets, order, filters, and the geometric series. |
 
-The note and the basis package use the same pinned versions of PaperLib, TauCeti and Mathlib. The [manifest](lake-manifest.json) lists the full transitive closure, including CSLib, CSLib Frontier and the supporting Lean tools. The Minimal Indices project is independent of this build.
+The note and Classical Computability Theory use the same pinned versions of PaperLib, TauCeti and Mathlib. The [manifest](lake-manifest.json) lists the full transitive closure, including CSLib, CSLib Frontier and the supporting Lean tools. The Minimal Indices project is independent of this build.

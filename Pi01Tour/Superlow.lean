@@ -1,5 +1,5 @@
 import Pi01Tour.Randomness
-import SuperlowBasis.Basis
+import ClassicalComputabilityTheory.Theorems.SuperlowBasis
 
 /-! # A superlow random immune degree (Tour §9) -/
 

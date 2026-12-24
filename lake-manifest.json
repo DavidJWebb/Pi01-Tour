@@ -3,13 +3,15 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "type": "path",
+   "url": "https://github.com/DavidJWebb/Classical-Computability-Theory.git",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "fae0d6de5139eb452997d118083cc833d1f47248",
    "name": "ClassicalComputabilityTheory",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "fae0d6de5139eb452997d118083cc833d1f47248",
    "inherited": false,
-   "dir": "ClassicalComputabilityTheory",
-   "copy": false,
    "configFile": "lakefile.toml"
   },
   {
