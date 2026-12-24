@@ -1,6 +1,8 @@
 import Pi01Tour.Randomness
 import Pi01Tour.Domination
 import ClassicalComputabilityTheory.Theorems.DowneyMillerJumpInversion
+import ClassicalComputabilityTheory.Theorems.JockuschShoreHierarchy
+import ClassicalComputabilityTheory.Theorems.JockuschShoreIntermediate
 import TauCeti.Computability.Jump.Iterate
 
 /-! # Transferring jumps to immune representatives (Tour §§6.1–6.4) -/
@@ -63,12 +65,17 @@ theorem delta_two_of_ce {A : Set ℕ} (ha : REPred (· ∈ A)) : IsDelta ∅ 2 (
   exact (isSigma_one_iff_manyOneReducible_jump.mp
     (isSigma_one_empty_iff_rePred.mpr ha)).turingReducible_oracle
 
-/-- Corollary 6.4. The only remaining input is the Jockusch–Shore
-population theorem in the c.e. degrees. -/
-theorem populate_immune
-    (js : Populates (fun A ↦ REPred (· ∈ A))) :
+/-- Jockusch–Shore, Corollaries 3.3 and 3.4, restricted to the levels
+that transfer along equivalence of first jumps. -/
+theorem populate_ce : Populates (fun A ↦ REPred (· ∈ A)) := by
+  obtain ⟨A, ha, hm⟩ := exists_ce_intermediate_jump_levels
+  exact ⟨fun n ↦ (exists_ce_proper_jump_levels (n+1)).1,
+    fun n ↦ (exists_ce_proper_jump_levels (n+1)).2, A, ha, fun n ↦ hm (n+1)⟩
+
+/-- Corollary 6.4 above level zero, including the intermediate degree. -/
+theorem populate_immune :
     Populates (fun B ↦ Pi01Immune B ∧ IsDelta ∅ 2 (· ∈ B)) := by
-  obtain ⟨hhigh, hlow, A, ha, hmid⟩ := js
+  obtain ⟨hhigh, hlow, A, ha, hmid⟩ := populate_ce
   refine ⟨fun n ↦ ?_, fun n ↦ ?_, ?_⟩
   · obtain ⟨X, hx, h, hn⟩ := hhigh n
     obtain ⟨Y, hy, hd, he⟩ := immune_same_jump (delta_two_of_ce hx)

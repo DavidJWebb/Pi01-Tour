@@ -16,7 +16,7 @@ subDir = "arxiv/2609.13297"
 [[require]]
 name = "ClassicalComputabilityTheory"
 git = "https://github.com/DavidJWebb/Classical-Computability-Theory.git"
-rev = "88c24962ead9857f1ea1f8401bb0dc9eab3d3b9e"
+rev = "e3fd0c9cb37205cae297de57a7232f68665bf80e"
 
 [[lean_lib]]
 name = "Pi01Tour"

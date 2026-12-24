@@ -44,14 +44,13 @@ theorem proper_high_immune_two_ce :
 def PopulatesAll (P : Set ℕ → Prop) : Prop :=
   (∀ n : ℕ, ∃ A, P A ∧ HighAt (n + 1) A ∧ ¬ HighAt n A) ∧
   (∀ n : ℕ, ∃ A, P A ∧ LowAt (n + 1) A ∧ ¬ LowAt n A) ∧
-  ∃ A, P A ∧ ∀ n : ℕ, ¬ HighAt (n + 1) A ∧ ¬ LowAt (n + 1) A
+  ∃ A, P A ∧ ∀ n : ℕ, ¬ HighAt n A ∧ ¬ LowAt n A
 
 /-- Corollary 6.4, including the differences with H₀ and L₀. -/
-theorem populate_all_immune
-    (js : Populates (fun A ↦ REPred (· ∈ A))) :
+theorem populate_all_immune :
     PopulatesAll (fun A ↦ Pi01Immune A ∧ IsDelta ∅ 2 (· ∈ A)) := by
-  obtain ⟨hh, hl, hm⟩ := populate_immune js
-  refine ⟨fun n ↦ ?_, fun n ↦ ?_, hm⟩
+  obtain ⟨hh, hl, B, hb, hm⟩ := populate_immune
+  refine ⟨fun n ↦ ?_, fun n ↦ ?_, B, hb, fun n ↦ ?_⟩
   · cases n with
     | zero =>
       obtain ⟨A, ha, h, hn, _⟩ := proper_high_immune_two_ce
@@ -60,10 +59,13 @@ theorem populate_all_immune
   · cases n with
     | zero => exact proper_low_immune
     | succ n => exact hl n
+  · cases n with
+    | zero =>
+      exact ⟨fun h ↦ (hm 0).1 (Set.turingReducible_jump_jump h),
+        fun h ↦ (hm 0).2 (Set.turingReducible_jump_jump h)⟩
+    | succ n => exact hm n
 
-/-- The witnesses used after Corollary 7.2. Only the existence of a
-high₂ nonhigh c.e. set is needed here. See `relativized_counterexample`
-for the unconditional proof using different witnesses. -/
+/-- The argument after Corollary 7.2 works for every high₂ nonhigh c.e. set. -/
 theorem separation_high_two {B : Set ℕ} (hb : REPred (· ∈ B))
     (hh : HighAt 2 B) (hn : ¬ HighAt 1 B) :
     ∃ A : Set ℕ, A.Low ∧ OneGeneric A ∧ Pi01Immune A ∧ ¬ A.oracle ≤ᵀ B.oracle ∧
@@ -73,5 +75,14 @@ theorem separation_high_two {B : Set ℕ} (hb : REPred (· ∈ B))
     fun h ↦ (∅ : Set ℕ).jump.jump.not_jump_turingReducible (hh.trans h)
   exact ⟨A, hl, hg, hi, fun h ↦ hn ((computesImmune_iff_high_of_ce hb).mp ⟨A, h, hi⟩),
     fun _ hs ↦ low_vs_not_low_two hl (delta_two_of_ce hb) hnl hs⟩
+
+/-- The counterexample to Conjecture 1.7 with the manuscript's witnesses.
+See also `relativized_counterexample` for two c.e. witnesses. -/
+theorem exists_separation_high_two :
+    ∃ B : Set ℕ, REPred (· ∈ B) ∧ HighAt 2 B ∧ ¬ HighAt 1 B ∧
+      ∃ A : Set ℕ, A.Low ∧ OneGeneric A ∧ Pi01Immune A ∧ ¬ A.oracle ≤ᵀ B.oracle ∧
+        ∀ S : Set ℕ, IsPi A 1 (· ∈ S) → ¬ ImmuneIn B S := by
+  obtain ⟨B, hb, hh, hn⟩ := populate_ce.1 0
+  exact ⟨B, hb, hh, hn, separation_high_two hb hh hn⟩
 
 end Pi01Tour
