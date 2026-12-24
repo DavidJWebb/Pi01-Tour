@@ -7,10 +7,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "e689d33133dd626048a4f9199b6ef0c0a9409819",
+   "rev": "3c7ec1bf2669aaa60a6abb91cf6cfd069877e0ea",
    "name": "ClassicalComputabilityTheory",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "e689d33133dd626048a4f9199b6ef0c0a9409819",
+   "inputRev": "3c7ec1bf2669aaa60a6abb91cf6cfd069877e0ea",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
