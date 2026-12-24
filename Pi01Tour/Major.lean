@@ -1,4 +1,5 @@
 import Pi01Tour.Basic
+import ClassicalComputabilityTheory.Theorems.LachlanMajorSubset
 
 /-! # Major subsets (Tour §3 and Theorem 8.2) -/
 
@@ -7,16 +8,14 @@ open Papers.arxiv_2609_13297 TauCeti.ArithmeticalHierarchy
 namespace Pi01Tour
 
 /-- Definition 3.3. The first argument is the smaller set. -/
-structure MajorSubset (B A : Set ℕ) : Prop where
-  ceSmall : REPred (· ∈ B)
-  ceLarge : REPred (· ∈ A)
-  sub : B ⊆ A
-  infinite : (A \ B).Infinite
-  cover : ∀ W : Set ℕ, REPred (· ∈ W) → (Aᶜ \ W).Finite → (Bᶜ \ W).Finite
+abbrev MajorSubset (B A : Set ℕ) : Prop := B.IsMajorSubset A
 
-/-- The deferred input in Lemma 3.4. -/
+/-- The statement of Lemma 3.4 in the notation of the Tour. -/
 def MajorSubsetTheorem : Prop :=
   ∀ A : Set ℕ, REPred (· ∈ A) → ¬ ComputablePred (· ∈ A) → ∃ B, MajorSubset B A
+
+/-- Lemma 3.4 (Lachlan). -/
+theorem major_subset : MajorSubsetTheorem := fun _ ↦ Set.exists_majorSubset
 
 variable {A B P : Set ℕ}
 

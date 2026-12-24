@@ -81,11 +81,11 @@ private theorem diagonal_not_pi {f : ℕ → ℕ} (hf : StrictMono f) (hs : ∀ 
   rw [← he, Set.mem_compl_iff] at hiff
   exact iff_not_self hiff
 
-/-- Theorem 3.5. Lachlan's major subset theorem is the only external hypothesis. -/
-theorem exists_rCohesive (lachlan : MajorSubsetTheorem) :
+/-- Theorem 3.5. Diagonalize in the difference between a maximal set and a major subset. -/
+theorem exists_rCohesive :
     ∃ R : Set ℕ, IsDelta ∅ 2 (· ∈ R) ∧ RCohesive R ∧ ¬ IsPi ∅ 1 (· ∈ R) ∧ ¬ Pi01Immune R := by
   obtain ⟨M, _, hm, _, _⟩ := maximal_minimal_pair
-  obtain ⟨B, hb⟩ := lachlan M hm.rePred hm.not_computablePred
+  obtain ⟨B, hb⟩ := major_subset M hm.rePred hm.not_computablePred
   let f := Nat.nth (· ∈ M \ B)
   have hf : StrictMono f := Nat.nth_strictMono (p := (· ∈ M \ B)) hb.infinite
   have hs (i : ℕ) : f i ∈ M \ B := Nat.nth_mem_of_infinite (p := (· ∈ M \ B)) hb.infinite i

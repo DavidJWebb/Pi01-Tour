@@ -1,6 +1,6 @@
 # A Tour of $\Pi^0_1$-Immunity
 
-An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. The project covers the numbered results in all eleven sections. Eight sections are complete. In Sections 3, 6 and 11, some proofs take one or two of [four deferred literature results](#deferred-results) as explicit hypotheses.
+An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. The project covers the numbered results in all eleven sections. Nine sections are complete. Some proofs in Sections 6 and 11 still use [three literature results](#deferred-results) as explicit hypotheses.
 
 [Progress](#progress-by-section) · [Proof notes](#proof-notes) · [Deferred results](#deferred-results) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
 
@@ -49,13 +49,13 @@ $$
 
 ## Progress by section
 
-Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** means that a result still depends on a deferred hypothesis. Only the four inputs below remain **unwritten**. Open questions are outside the proof checklist.
+Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. **Complete** means the listed results have proofs in this project or in a named import. **In progress** means that a result still depends on a deferred hypothesis. Only the three inputs below remain **unwritten**. Open questions are outside the proof checklist.
 
 | Section | Status | What is in Lean | Remaining work |
 | --- | --- | --- | --- |
 | 1. Introduction | Complete | The prefix witnesses in 1.2 and 1.4, Turetsky’s theorem 1.5, the proof of Conjecture 1.6 and the refutation of Conjecture 1.7. | — |
 | 2. Cohesiveness | Complete | Lemma 2.3 relativized, Theorem 2.4 with recovery of the odd-indexed elements, and Corollary 2.5. | — |
-| 3. Weak forms of cohesiveness | In progress | The degree implications for r- and q-cohesive sets, Theorem 3.5 conditional on 3.4, and unconditional Theorem 3.6. | Deferred 3.4. |
+| 3. Weak forms of cohesiveness | Complete | The degree implications for r- and q-cohesive sets, [Lachlan’s Major Subset Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/e689d33133dd626048a4f9199b6ef0c0a9409819/ClassicalComputabilityTheory/Theorems/LachlanMajorSubset.lean) (3.4), and the [r- and q-cohesive counterexamples](Pi01Tour/WeakCohesion.lean) (3.5–3.6). | — |
 | 4. Dekker sets and Robinson-dominance | Complete | Theorems 4.1, 4.4 and 4.5, both c.e. representatives in 4.6, weak truth-table preservation in 4.8–4.9, and the Schnorr randomness results 4.11–4.12. | — |
 | 5. Eventually different and DNC functions | Complete | High degrees (5.1), the bounded graph argument (5.3), both directions of the high-or-DNC equivalence (5.5) and the DNC corollary (5.6). | — |
 | 6. High/low hierarchy | In progress | The low $1$-generic construction (6.6–6.7) and both first proper levels of 6.4 are unconditional. Theorem 6.3 and the rest of 6.4 use jump transfer. | Downey–Miller for 6.3–6.4 and Jockusch–Shore for 6.4. |
@@ -79,7 +79,7 @@ Several proofs take different routes from the manuscript. The section numbers re
 - **Theorem 8.4.** The infinite subset from 8.6 inherits immunity. Its c.e. oracle must be high by 7.1. Keeping track of the original c.e. layer in 8.6 also gives the computable cut in the observation after 8.4.
 - **Theorem 9.3.** Start an approximation at zero and ask $\emptyset'$ whether the number of changes at $x$ ever exceeds each $k$ below the bound. The parity of the positive answers gives the final bit. Conversely, for a truth table over any c.e. oracle, each query answer changes at most once. PaperLib’s version of Nerode’s theorem gives the equivalent total-functional formulation of Definition 9.2.
 - **Theorem 9.5.** For a fixed starting string the proposed extension changes at most once. For a fixed pair of strings each co-c.e. requirement contributes at most two changes to the rejection test. If an input changes at most $n$ times and the output for a fixed input changes at most $m$ times, the composite changes at most $n(m+1)+m$ times. Iterating this bound through stage $j(e)$ gives a computable bound for changes of the $e$th jump bit. Theorem 9.3 now gives superlowness. The manuscript’s separate polynomial count of adaptive oracle queries is not used or formalized here.
-- **Theorem 9.6.** Apply the [Superlow Basis Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/fae0d6de5139eb452997d118083cc833d1f47248/ClassicalComputabilityTheory/Theorems/SuperlowBasis.lean) to the complement of a universal Martin-Löf test component of measure at most $1/2$. This gives a superlow Martin-Löf random $R$. Its prefix set $S(R)$ is Turing equivalent to $R$, superlow, $\Pi^0_1$-immune and properly $\omega$-c.e. The random real and the immune set are two representatives of the same degree.
+- **Theorem 9.6.** Apply the [Superlow Basis Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/e689d33133dd626048a4f9199b6ef0c0a9409819/ClassicalComputabilityTheory/Theorems/SuperlowBasis.lean) to the complement of a universal Martin-Löf test component of measure at most $1/2$. This gives a superlow Martin-Löf random $R$. Its prefix set $S(R)$ is Turing equivalent to $R$, superlow, $\Pi^0_1$-immune and properly $\omega$-c.e. The random real and the immune set are two representatives of the same degree.
 
 ## Deferred results
 
@@ -87,12 +87,11 @@ There are no local `sorry` placeholders or new axioms. The following inputs are 
 
 | Literature result | Lean input | Used by |
 | --- | --- | --- |
-| Lachlan’s major subset theorem | `MajorSubsetTheorem` | `exists_rCohesive` (3.5) |
 | Downey–Miller jump inversion with a Martin-Löf random witness | `RandomJumpInversion` | `immune_same_jump` (6.3), `populate_immune` and `populate_all_immune` (6.4) |
 | Jockusch–Shore population of the high/low hierarchy | `Populates (fun A ↦ REPred (· ∈ A))` | `populate_immune` and `populate_all_immune` (6.4) |
 | Yates’s relativized complete maximal set construction | `HasCompleteMaximal A` | `AllMaximalCE.low` and `low_branching_ce` (11.5) |
 
-Lachlan’s minimal pair of maximal sets (10.4) is a separate result, already available in the imported note. The public Classical Computability Theory library supplies the proof of the Superlow Basis Theorem. The $1$-generic example in 9.5 uses no basis theorem. The major-subset **criteria** in Section 8 hold without assuming the existence of major subsets.
+Yates’s construction is needed only for the lowness conclusion of 11.5. The branching and c.e. degree conclusions use Lachlan’s minimal pair of maximal sets (10.4), which is available in the imported note.
 
 ## Build and import
 
@@ -109,6 +108,7 @@ lake build Pi01Tour.DNC Pi01Tour.Separation
 lake build Pi01Tour.LowGeneric Pi01Tour.FirstLevels
 lake build Pi01Tour.FiniteDegrees
 lake build Pi01Tour.OmegaCE Pi01Tour.SuperlowGeneric
+lake build ClassicalComputabilityTheory.Theorems.LachlanMajorSubset
 lake build ClassicalComputabilityTheory.Theorems.SuperlowBasis
 ```
 
@@ -119,6 +119,9 @@ import Pi01Tour
 
 open Pi01Tour
 
+#check major_subset
+#check exists_rCohesive
+#check exists_qCohesive
 #check computesED_iff
 #check uniformDeltaTwo_iff
 #check low_generic_family
@@ -146,7 +149,7 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 | --- | --- |
 | [Basic.lean](Pi01Tour/Basic.lean) | Immunity, degree predicates, the two initial prefix witnesses and the cohesive dichotomy. |
 | [Cohesive.lean](Pi01Tour/Cohesive.lean) | Even-indexed subset construction and recovery from a co-c.e. superset. |
-| [Major.lean](Pi01Tour/Major.lean) | Major subsets and the two-layer splitting argument. |
+| [Major.lean](Pi01Tour/Major.lean) | The shared major subset definition, Lemma 3.4, the characterization in 8.2 and the two-layer splitting argument. |
 | [WeakCohesion.lean](Pi01Tour/WeakCohesion.lean) | The r-cohesive diagonalization and the q-cohesive join example. |
 | [WeakDegrees.lean](Pi01Tour/WeakDegrees.lean) | The even/odd split and induction on finite covers by r-cohesive sets. |
 | [Dekker.lean](Pi01Tour/Dekker.lean) | Prefix coding, bounded images under length, and degree preservation. |
@@ -187,11 +190,15 @@ The Tour includes infinitude in `ImmuneIn Z X`. Its second conjunct is the impor
 
 ## Dependencies and credits
 
-The Tour imports `ClassicalComputabilityTheory.Prerequisites.Jump` in [Generic.lean](Pi01Tour/Generic.lean) and `ClassicalComputabilityTheory.Theorems.SuperlowBasis` in [Superlow.lean](Pi01Tour/Superlow.lean). Lake fetches both from the same pinned public revision.
+The Tour imports three modules from the same pinned revision of Classical Computability Theory.
+
+- [Major.lean](Pi01Tour/Major.lean) imports `ClassicalComputabilityTheory.Theorems.LachlanMajorSubset`. Theorem 3.5 uses the existence theorem. The criteria in Section 8 use only the definition `Set.IsMajorSubset`.
+- [Generic.lean](Pi01Tour/Generic.lean) imports `ClassicalComputabilityTheory.Prerequisites.Jump`.
+- [Superlow.lean](Pi01Tour/Superlow.lean) imports `ClassicalComputabilityTheory.Theorems.SuperlowBasis` for Theorem 9.6. The generic example in 9.5 uses no basis theorem.
 
 | Repository | Use |
 | --- | --- |
-| [DavidJWebb/Classical-Computability-Theory](https://github.com/DavidJWebb/Classical-Computability-Theory/tree/fae0d6de5139eb452997d118083cc833d1f47248) | Direct Lake dependency. Finite jump computations for Section 6 and the Superlow Basis Theorem for Theorem 9.6. |
+| [DavidJWebb/Classical-Computability-Theory](https://github.com/DavidJWebb/Classical-Computability-Theory/tree/e689d33133dd626048a4f9199b6ef0c0a9409819) | Direct Lake dependency for major subsets, finite jump computations and the Superlow Basis Theorem. |
 | [google-deepmind/formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026/tree/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2609.13297) | Direct Lake dependency, restricted to the package for Webb’s [*A Note on Lowness for Π⁰₁-Immunity*](https://arxiv.org/abs/2609.13297). Imports the note’s immunity predicates, dyadic prefix coding, maximal sets, and lowness proofs. |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86) | PaperLib v4.36.0. Arithmetical hierarchy, cohesive sets, Turing degrees, nested differences, mind-change counts, Dekker deficiency sets, weak truth-table and truth-table reductions, Nerode’s theorem, and algorithmic randomness. |
 | [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti/tree/v4.36.0) | Oracle computability, finite simulations and their use bounds, the jump, totality, the low simple set, effective enumerations and convergence. |
