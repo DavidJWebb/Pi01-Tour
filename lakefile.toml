@@ -1,0 +1,17 @@
+name = "Pi01Tour"
+defaultTargets = ["Pi01Tour"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+pp.unicode.fun = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-2609-13297"
+git = "https://github.com/google-deepmind/formal-papers-2026.git"
+rev = "f9d1bd914e884d4f49573abc7aa3f2ba82fec413"
+subDir = "arxiv/2609.13297"
+
+[[lean_lib]]
+name = "Pi01Tour"
