@@ -1,6 +1,6 @@
 # A Tour of $\Pi^0_1$-Immunity
 
-An AI-assisted Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. All eleven sections are complete. The numbered results have proofs here or in the listed dependencies, with no local `sorry` placeholders, new axioms or deferred literature results.
+An AI-generated Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. All eleven sections are complete. The numbered results have proofs here or in the listed dependencies, with no local `sorry` placeholders, new axioms or deferred literature results.
 
 [Progress](#progress-by-section) · [Proof notes](#proof-notes) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
 
