@@ -51,7 +51,7 @@ $$
 
 ## Progress by section
 
-Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. No results on the checklist remain in progress. The manuscript’s open questions are outside its scope.
+Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. The manuscript’s open questions are outside its scope.
 
 | Section | Status | What is in Lean |
 | --- | --- | --- |
