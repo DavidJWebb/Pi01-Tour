@@ -1,8 +1,8 @@
 # A Tour of $\Pi^0_1$-Immunity
 
-An AI-generated Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*. All eleven sections are complete. The numbered results have proofs here or in the listed dependencies, with no local `sorry` placeholders, new axioms or deferred literature results.
+An AI-generated Lean 4 formalization of David J. Webb’s *A Tour of $\Pi^0_1$-Immunity*.
 
-[Progress](#progress-by-section) · [Proof notes](#proof-notes) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
+[Main results](#main-results) · [Section guide](#section-guide) · [Proof notes](#proof-notes) · [Build and import](#build-and-import) · [Source files](#source-files) · [Dependencies](#dependencies-and-credits)
 
 An infinite set is $\Pi^0_1$-immune if it has no infinite co-c.e. subset. Which Turing degrees contain such a set? When is the Dekker set $S(A)$ of finite prefixes of a real $A$ itself immune in this sense?
 
@@ -49,23 +49,25 @@ $$
 
 **Lowness (Section 10).** The mixed lowness property says exactly that the oracle computes no $\Pi^0_1$-immune set. Ordinary lowness for $\Pi^0_1$-immunity says that it co-enumerates none, which is equivalent to computability. The latter equivalence uses the formalized September note.
 
-## Progress by section
+## Section guide
 
-Numbering follows the manuscript with Theorem 11.5 on branching c.e. degrees. The manuscript’s open questions are outside its scope.
+The numbering follows the version of the manuscript that includes Theorem 11.5 on branching c.e. degrees. The table covers all eleven sections and omits the manuscript’s open questions.
 
-| Section | Status | What is in Lean |
-| --- | --- | --- |
-| 1. Introduction | Complete | The prefix witnesses in 1.2 and 1.4, Turetsky’s theorem 1.5, the proof of Conjecture 1.6 and the refutation of Conjecture 1.7. |
-| 2. Cohesiveness | Complete | Lemma 2.3 relativized, Theorem 2.4 with recovery of the odd-indexed elements, and Corollary 2.5. |
-| 3. Weak forms of cohesiveness | Complete | The degree implications for r- and q-cohesive sets, [Lachlan’s Major Subset Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/e3fd0c9cb37205cae297de57a7232f68665bf80e/ClassicalComputabilityTheory/Theorems/LachlanMajorSubset.lean) (3.4), and the [r- and q-cohesive counterexamples](Pi01Tour/WeakCohesion.lean) (3.5–3.6). |
-| 4. Dekker sets and Robinson-dominance | Complete | Theorems 4.1, 4.4 and 4.5, both c.e. representatives in 4.6, weak truth-table preservation in 4.8–4.9, and the Schnorr randomness results 4.11–4.12. |
-| 5. Eventually different and DNC functions | Complete | High degrees (5.1), the bounded graph argument (5.3), both directions of the high-or-DNC equivalence (5.5) and the DNC corollary (5.6). |
-| 6. High/low hierarchy | Complete | [Theorem 6.3 and jump inversion for immune sets](Pi01Tour/Hierarchy.lean), [all proper levels and the intermediate case of Corollary 6.4](Pi01Tour/FirstLevels.lean), and the low $1$-generic construction (6.6–6.7). |
-| 7. C.e. degrees | Complete | Theorem 7.1 and its relative form, Corollary 7.2, and two counterexamples to 1.7, one with two c.e. witnesses and one with the manuscript’s low generic and high₂ nonhigh c.e. witnesses. |
-| 8. Finite Ershov levels | Complete | Major-subset criteria 8.2–8.3, highness 8.4 and the computable cut following it, the subset and introreducibility results 8.6–8.7, and all three implications of 8.8. |
-| 9. Superlowness | Complete | The ω-c.e. characterization 9.3, downward closure of superlowness, the superlow generic construction 9.5, the Superlow Basis Theorem, the random degree in 9.6 and both properly ω-c.e. examples. |
-| 10. Lowness | Complete | Both parts of 10.3, the minimal pair in 10.4, and 10.5 using the note’s addendum. The imported note also proves the exercise on classical immunity in §10. |
-| 11. The end of the Tour | Complete | The five restrictions preceding Question 11.1, the converse to that question, the positive and negative forms of 11.2, and the low, branching and c.e. degree conclusions of [Theorem 11.5](Pi01Tour/Maximal.lean). |
+The proofs of the numbered results appear here or in the listed dependencies. The local Lean files contain no proof placeholders or new axioms.
+
+| Section | Formalized results |
+| --- | --- |
+| 1. Introduction | The prefix witnesses in 1.2 and 1.4, Turetsky’s theorem 1.5, the proof of Conjecture 1.6 and the refutation of Conjecture 1.7. |
+| 2. Cohesiveness | Lemma 2.3 relativized, Theorem 2.4 with recovery of the odd-indexed elements, and Corollary 2.5. |
+| 3. Weak forms of cohesiveness | The degree implications for r- and q-cohesive sets, [Lachlan’s Major Subset Theorem](https://github.com/DavidJWebb/Classical-Computability-Theory/blob/e3fd0c9cb37205cae297de57a7232f68665bf80e/ClassicalComputabilityTheory/Theorems/LachlanMajorSubset.lean) (3.4), and the [r- and q-cohesive counterexamples](Pi01Tour/WeakCohesion.lean) (3.5–3.6). |
+| 4. Dekker sets and Robinson-dominance | Theorems 4.1, 4.4 and 4.5, both c.e. representatives in 4.6, weak truth-table preservation in 4.8–4.9, and the Schnorr randomness results 4.11–4.12. |
+| 5. Eventually different and DNC functions | High degrees (5.1), the bounded graph argument (5.3), both directions of the high-or-DNC equivalence (5.5) and the DNC corollary (5.6). |
+| 6. High/low hierarchy | [Theorem 6.3 and jump inversion for immune sets](Pi01Tour/Hierarchy.lean), [all proper levels and the intermediate case of Corollary 6.4](Pi01Tour/FirstLevels.lean), and the low $1$-generic construction (6.6–6.7). |
+| 7. C.e. degrees | Theorem 7.1 and its relative form, Corollary 7.2, and two counterexamples to 1.7, one with two c.e. witnesses and one with the manuscript’s low generic and high₂ nonhigh c.e. witnesses. |
+| 8. Finite Ershov levels | Major-subset criteria 8.2–8.3, highness 8.4 and the computable cut following it, the subset and introreducibility results 8.6–8.7, and all three implications of 8.8. |
+| 9. Superlowness | The ω-c.e. characterization 9.3, downward closure of superlowness, the superlow generic construction 9.5, the Superlow Basis Theorem, the random degree in 9.6 and both properly ω-c.e. examples. |
+| 10. Lowness | Both parts of 10.3, the minimal pair in 10.4, and 10.5 using the note’s addendum. The imported note also proves the exercise on classical immunity in §10. |
+| 11. The end of the Tour | The five restrictions preceding Question 11.1, the converse to that question, the positive and negative forms of 11.2, and the low, branching and c.e. degree conclusions of [Theorem 11.5](Pi01Tour/Maximal.lean). |
 
 ## Proof notes
 
