@@ -130,23 +130,32 @@ theorem ce_approximation (h : IsSigma Z 1 (· ∈ C)) :
       simp [a, hi, hm']
     · exact hzero i hi t
 
-/-- The relative modulus lemma used in Theorem 7.1. -/
-theorem relative_modulus (hzc : Z.oracle ≤ᵀ C.oracle) (hc : IsSigma Z 1 (· ∈ C))
-    (hf : ComputableIn {C.oracle} f) :
-    ∃ b m, ComputableIn₂ {Z.oracle} b ∧ ComputableIn {C.oracle} m ∧ IsModulus b f m := by
-  obtain ⟨r, hrc, hr⟩ := exists_useBound hf
+/-- A c.e. oracle C which computes the base Z can find a settling stage
+for each prefix of its enumeration. Agreement at a single stage suffices. -/
+theorem relative_prefix_modulus (hzc : Z.oracle ≤ᵀ C.oracle) (hc : IsSigma Z 1 (· ∈ C)) :
+    ∃ (a : ℕ → ℕ → ℕ) (m : ℕ → ℕ), ComputableIn₂ {Z.oracle} a ∧
+      Converges a (C.indicator 1) ∧ ComputableIn {C.oracle} m ∧
+      ∀ n t, m n ≤ t → ∀ i < n, a t i = C.indicator 1 i := by
   obtain ⟨a, ha, hlim, hstable⟩ := ce_approximation hc
-  obtain ⟨b, hb, h⟩ := hr.simulate ha hlim
   have ha' : ComputableIn₂ {C.oracle} a := lift_computation hzc ha
   have he : IsSigma C 0 (fun q : (ℕ × ℕ) × ℕ ↦ a q.1.2 q.2 = C.indicator 1 q.2) :=
     relative_eq (ha'.comp ((ComputableIn.snd.comp ComputableIn.fst).pair ComputableIn.snd))
       (C.computableIn_indicator.comp ComputableIn.snd)
-  have hex (x : ℕ) : ∃ s, ∀ i < r x, a s i = C.indicator 1 i := by
-    obtain ⟨s, hs⟩ := (hlim.eventually_forall_mem (Finset.range (r x))).exists
+  have hex (n : ℕ) : ∃ s, ∀ i < n, a s i = C.indicator 1 i := by
+    obtain ⟨s, hs⟩ := (hlim.eventually_forall_mem (Finset.range n)).exists
     exact ⟨s, fun i hi ↦ hs i (Finset.mem_range.mpr hi)⟩
-  obtain ⟨m, hm, hm'⟩ := relative_selector
-    (he.forall_lt (hrc.comp ComputableIn.fst)).one_of_zero hex
-  exact ⟨b, m, hb, hm, h m fun x t ht i hi ↦ hstable _ _ _ ht (hm' x i hi)⟩
+  obtain ⟨m, hm, hm'⟩ := relative_selector (he.forall_lt ComputableIn.fst).one_of_zero hex
+  exact ⟨a, m, ha, hlim, hm, fun n t ht i hi ↦ hstable _ _ _ ht (hm' n i hi)⟩
+
+/-- A C-computable function has a Z-computable approximation with
+a C-computable modulus when C is c.e. in Z and computes Z. -/
+theorem relative_modulus (hzc : Z.oracle ≤ᵀ C.oracle) (hc : IsSigma Z 1 (· ∈ C))
+    (hf : ComputableIn {C.oracle} f) :
+    ∃ b m, ComputableIn₂ {Z.oracle} b ∧ ComputableIn {C.oracle} m ∧ IsModulus b f m := by
+  obtain ⟨r, hrc, hr⟩ := exists_useBound hf
+  obtain ⟨a, m, ha, hlim, hm, hs⟩ := relative_prefix_modulus hzc hc
+  obtain ⟨b, hb, h⟩ := hr.simulate ha hlim
+  exact ⟨b, m ∘ r, hb, hm.comp hrc, h _ fun x ↦ hs (r x)⟩
 
 /-- A strictly increasing upper bound, computable in the same oracle. -/
 theorem increasing_bound {A : Set ℕ} (hr : ComputableIn {A.oracle} r) :
@@ -156,10 +165,12 @@ theorem increasing_bound {A : Set ℕ} (hr : ComputableIn {A.oracle} r) :
     (le_partialSups r n).trans (Nat.le_add_right _ _)⟩
   exact fun _ _ h ↦ Nat.add_lt_add_of_le_of_lt ((partialSups r).monotone h.le) h
 
-/-- Simulate from binary approximations. The modulus for the value
-at x only needs agreement on the first h(x) oracle bits. -/
-theorem UseBound.approx {A : Set ℕ} {h : ℕ → ℕ} (hu : UseBound A f r) (hr : ∀ x, r x ≤ h x) (a : Approx A) :
-    ∃ b, Computable₂ b ∧ IsModulus b f (a.modulus ∘ h) := by
+/-- Pass from bits to numerical oracle answers without changing the
+prefix modulus. -/
+theorem Approx.indicator_approx {A : Set ℕ} (a : Approx A) :
+    ∃ u : ℕ → ℕ → ℕ, ComputableIn₂ {(∅ : Set ℕ).oracle} u ∧
+      Converges u (A.indicator 1) ∧
+      ∀ n t, a.modulus n ≤ t → ∀ i < n, u t i = A.indicator 1 i := by
   let u (s i : ℕ) := cond (a.bits s i) (1 : ℕ) 0
   have hc : ComputableIn₂ {(∅ : Set ℕ).oracle} u :=
     (Primrec.cond Primrec.id (Primrec.const 1) (Primrec.const 0)).computableIn.comp
@@ -169,9 +180,16 @@ theorem UseBound.approx {A : Set ℕ} {h : ℕ → ℕ} (hu : UseBound A f r) (h
     · simp [u, hi, Set.memBool_eq_true_iff.mpr hmem, hmem]
     · simp [u, hi, Bool.eq_false_iff.mpr (Set.memBool_eq_true_iff.mp.mt hmem), hmem]
   have hlim : Converges u (A.indicator 1) := fun i ↦ (a.converges i).mono (fun _ ↦ he)
+  exact ⟨u, hc, hlim, fun _ t ht i hi ↦ he (a.modulus_le_iff.mp ht t le_rfl i hi)⟩
+
+/-- Simulate from binary approximations. The modulus for the value
+at x only needs agreement on the first h(x) oracle bits. -/
+theorem UseBound.approx {A : Set ℕ} {h : ℕ → ℕ} (hu : UseBound A f r)
+    (hr : ∀ x, r x ≤ h x) (a : Approx A) :
+    ∃ b, Computable₂ b ∧ IsModulus b f (a.modulus ∘ h) := by
+  obtain ⟨u, hc, hlim, hs⟩ := a.indicator_approx
   obtain ⟨b, hb, hmod⟩ := hu.simulate hc hlim
-  refine ⟨b, computable_of_empty hb, hmod _ fun x t ht i hi ↦ ?_⟩
-  exact he (a.modulus_le_iff.mp (show a.modulus (h x) ≤ t from ht) t le_rfl i
-    (hi.trans_le (hr x)))
+  exact ⟨b, computable_of_empty hb, hmod _ fun x t ht i hi ↦
+    hs (h x) t ht i (hi.trans_le (hr x))⟩
 
 end Pi01Tour

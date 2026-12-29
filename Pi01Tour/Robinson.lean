@@ -1,13 +1,13 @@
-import Pi01Tour.Dekker
-import Pi01Tour.Modulus
+import Pi01Tour.PrefixUse
+import Pi01Tour.UseDominance
 
 /-!
 # Robinson-dominance and the Dekker set (Tour Theorem 4.5)
 
 For one direction, a co-c.e. subset of the true prefixes provides a
 computable approximation settling quickly at each represented length.
-For the other, a computable deadline g defines a co-c.e. set of strings
-that remain prefixes from their deadline onward.
+For the other, the nth prefix is computed with use n, so the use lemma
+applies with the identity function.
 -/
 
 open Filter Papers.arxiv_2609_13297 TauCeti.ArithmeticalHierarchy
@@ -92,7 +92,21 @@ theorem RobinsonDominant.immune_prefixSet (h : RobinsonDominant A) :
   obtain ⟨n, hn, hn'⟩ := (infinite_lengths hs hi).exists_gt N
   exact (hN n hn'.le).not_ge (ha n hn)
 
-/-! ## Producing a co-c.e. subset of S(A) from an approximation -/
+theorem Approx.dominant_of_immune_prefixSet (a : Approx A) (h : Pi01Immune (prefixSet A)) :
+    Dominant a.modulus :=
+  piimdom h (prefixSet_useBound A) a
+
+/-- Theorem 4.5. -/
+theorem robinsonDominant_iff_immune_prefixSet (hA : IsDelta ∅ 2 (· ∈ A)) :
+    RobinsonDominant A ↔ Pi01Immune (prefixSet A) :=
+  ⟨RobinsonDominant.immune_prefixSet, fun h ↦
+    ⟨hA, fun a ↦ a.dominant_of_immune_prefixSet h⟩⟩
+
+/-! ## Persistent prefixes
+
+The original argument also identifies the lengths in this co-c.e. set
+exactly. The use lemma suffices for Theorem 4.5 itself.
+-/
 
 namespace Approx
 
@@ -141,23 +155,6 @@ theorem lengths_persistent : codeLen '' a.persistent g = {n | a.modulus n ≤ g 
     rw [codeLen_prefixCode] at hi ht
     exact (a.modulus_le_iff.mp hn t (le_of_not_gt ht) i hi).trans h
 
-theorem dominant_of_immune_prefixSet (h : Pi01Immune (prefixSet A)) : Dominant a.modulus := by
-  intro g hg
-  have hf : (a.persistent g).Finite := by
-    by_contra hi
-    exact h.2 _ (a.pi_one_persistent g hg) hi (a.persistent_subset g)
-  have hlen := hf.image codeLen
-  rw [a.lengths_persistent g] at hlen
-  obtain ⟨N, hN⟩ := hlen.bddAbove
-  exact eventually_atTop.mpr ⟨N + 1, fun n hn ↦ lt_of_not_ge fun hle ↦
-    (Nat.not_succ_le_self N) (hn.trans (hN (show n ∈ {m | a.modulus m ≤ g m} from hle)))⟩
-
 end Approx
-
-/-- Theorem 4.5. -/
-theorem robinsonDominant_iff_immune_prefixSet (hA : IsDelta ∅ 2 (· ∈ A)) :
-    RobinsonDominant A ↔ Pi01Immune (prefixSet A) :=
-  ⟨RobinsonDominant.immune_prefixSet, fun h ↦
-    ⟨hA, fun a ↦ a.dominant_of_immune_prefixSet h⟩⟩
 
 end Pi01Tour

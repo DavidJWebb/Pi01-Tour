@@ -44,8 +44,9 @@ theorem LowForMixed.not_robinson (ha : LowForMixed A) (hb : B.oracle ≤ᵀ A.or
   fun h ↦ lowForMixed_iff.mp (ha.downward hb)
     ⟨prefixSet B, (turingEquivalent_prefixSet B).1, h.immune_prefixSet⟩
 
-/-- Negative form of 11.2. The approximation may depend on the choice
-of subsequence, and the deadline is computable without A. -/
+/-- The strictly increasing case of the negative form of 11.2. The
+approximation may depend on the subsequence, and the deadline is computable
+without A. -/
 theorem lowForMixed_iff_fast_subsequences :
     LowForMixed A ↔ ∀ h : ℕ → ℕ, ComputableIn {A.oracle} h → StrictMono h →
       ∃ (a : Approx A) (g : ℕ → ℕ), Computable g ∧
@@ -53,5 +54,14 @@ theorem lowForMixed_iff_fast_subsequences :
   rw [lowForMixed_iff]
   exact ⟨fun hn _ ↦ fast_subsequence_of_not_computesImmune hn,
     fun hf hi ↦ (degreeDominant_of_computesImmune hi).not_fast_subsequences hf⟩
+
+/-- Negative form of 11.2 for arbitrary A-computable functions. Even
+the intermediate bound h(n) holds on the same infinite set of inputs. -/
+theorem lowForMixed_iff_fast_values :
+    LowForMixed A ↔ ∀ h : ℕ → ℕ, ComputableIn {A.oracle} h →
+      ∃ (a : Approx A) (g : ℕ → ℕ), Computable g ∧
+        {n | a.modulus (h n) ≤ h n ∧ h n ≤ g n}.Infinite :=
+  ⟨fun ha _ ↦ fast_values_of_not_computesImmune (lowForMixed_iff.mp ha),
+    fun hf ↦ lowForMixed_iff_fast_subsequences.mpr fun h hc _ ↦ hf h hc⟩
 
 end Pi01Tour
